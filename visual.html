@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>二手房付款方式交互式可视化手册</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f5f7fa;
+  color: #222;
+  line-height: 1.7;
+  padding: 20px;
+}
+.container { max-width: 960px; margin: 0 auto; }
+header {
+  background: linear-gradient(135deg, #1f4e79, #2e75b6);
+  color: #fff;
+  padding: 32px 28px;
+  border-radius: 16px;
+  margin-bottom: 28px;
+}
+header h1 { font-size: 26px; margin-bottom: 10px; }
+header p { opacity: .9; font-size: 15px; }
+section {
+  background: #fff;
+  border-radius: 16px;
+  padding: 26px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.06);
+}
+h2 {
+  font-size: 21px;
+  color: #1f4e79;
+  margin-bottom: 18px;
+  padding-left: 12px;
+  border-left: 5px solid #2e75b6;
+}
+h3 { font-size: 17px; margin: 18px 0 10px; color: #333; }
+p { margin-bottom: 12px; }
+.concept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+.concept {
+  background: #f0f6ff;
+  border: 1px solid #d6e6fa;
+  border-radius: 12px;
+  padding: 16px;
+}
+.concept b { color: #1f4e79; display: block; margin-bottom: 6px; }
+.flow-wrap { overflow-x: auto; padding-bottom: 8px; }
+.flow {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  min-width: max-content;
+  gap: 8px;
+  margin: 14px 0;
+}
+.node {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.node.pay { background: #d9eaf7; color: #1f4e79; }
+.node.redeem { background: #fff2cc; color: #9c6500; }
+.node.loan { background: #e2f0d9; color: #375623; }
+.node.final { background: #e7d6f2; color: #5b2a86; }
+.arrow { color: #666; font-weight: bold; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; margin-top: 10px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 14px;
+}
+th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+th { background: #eef4fb; color: #1f4e79; }
+.card {
+  border: 1px solid #e3e8ef;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.card-head {
+  padding: 15px 18px;
+  background: #f8fafc;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+}
+.card-body { padding: 0 18px; max-height: 0; overflow: hidden; transition: .25s ease; }
+.card.open .card-body { padding: 16px 18px; max-height: 400px; }
+.card-body .point { color: #1f4e79; margin-bottom: 8px; }
+.card-body .risk { color: #b42318; font-size: 14px; }
+.notice {
+  background: #fff7ed;
+  border-left: 5px solid #f97316;
+  padding: 16px;
+  border-radius: 10px;
+}
+footer { text-align: center; color: #777; font-size: 13px; padding: 10px 0 30px; }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <h1>二手房付款方式交互式可视化手册</h1>
+  <p>看懂全款、按揭、赎楼与过户流程</p>
+</header>
+
+<section>
+  <h2>一、核心概念</h2>
+  <div class="concept-grid">
+    <div class="concept"><b>按揭</b>购房人先付首付，剩余房款向银行贷款，再按月还款。</div>
+    <div class="concept"><b>赎楼</b>原业主房屋仍有贷款，需要先结清贷款、注销抵押。</div>
+    <div class="concept"><b>红本在手</b>房产证无抵押，无需赎楼，流程更短。</div>
+    <div class="concept"><b>商业贷款</b>以房产抵押的银行商业住房贷款。</div>
+    <div class="concept"><b>公积金贷款</b>使用住房公积金申请，利率通常较低，有额度限制。</div>
+    <div class="concept"><b>带押过户</b>符合当地政策时，无需先垫资赎楼即可办理过户。</div>
+  </div>
+</section>
+
+<section>
+  <h2>二、付款流程可视化</h2>
+  <div class="legend">
+    <span><i class="dot" style="background:#d9eaf7"></i>付款</span>
+    <span><i class="dot" style="background:#fff2cc"></i>赎楼</span>
+    <span><i class="dot" style="background:#e2f0d9"></i>贷款/抵押</span>
+    <span><i class="dot" style="background:#e7d6f2"></i>过户完成</span>
+  </div>
+
+  <h3>一次性付款</h3>
+  <div class="flow-wrap">
+    <div class="flow">
+      <div class="node pay">一次性付款</div><span class="arrow">→</span>
+      <div class="node final">直接过户</div>
+    </div>
+    <div class="flow">
+      <div class="node pay">一次性付款</div><span class="arrow">→</span>
+      <div class="node redeem">先赎楼</div><span class="arrow">→</span>
+      <div class="node final">再过户</div>
+    </div>
+  </div>
+
+  <h3>按揭付款</h3>
+  <div class="flow-wrap">
+    <div class="flow">
+      <div class="node pay">付首付</div><span class="arrow">→</span>
+      <div class="node loan">银行审批贷款</div><span class="arrow">→</span>
+      <div class="node final">过户</div><span class="arrow">→</span>
+      <div class="node loan">抵押登记</div><span class="arrow">→</span>
+      <div class="node loan">银行放款</div>
+    </div>
+    <div class="flow">
+      <div class="node pay">付首付</div><span class="arrow">→</span>
+      <div class="node redeem">赎楼解押</div><span class="arrow">→</span>
+      <div class="node loan">贷款审批</div><span class="arrow">→</span>
+      <div class="node final">过户</div><span class="arrow">→</span>
+      <div class="node loan">抵押+放款</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>三、全款与按揭对比</h2>
+  <table>
+    <tr><th>方式</th><th>优点</th><th>主要风险</th><th>适合人群</th></tr>
+    <tr><td>一次性付款</td><td>流程短、无月供、议价空间较大</td><td>资金占用高，仍要核查产权和抵押</td><td>资金充足、追求简单</td></tr>
+    <tr><td>按揭付款</td><td>减轻一次性资金压力</td><td>承担利息、审批和放款周期</td><td>需要杠杆、现金流优先</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>四、六种付款方式详解</h2>
+
+  <div class="card">
+    <div class="card-head">① 一次性付款（红本在手）<span>＋</span></div>
+    <div class="card-body">
+      <div class="point">要点：无贷款、无赎楼，核验产权后直接办理过户和资金交割。</div>
+      <div class="risk">关键提示：仍需查档，确认查封、共有权人、租约等问题。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">② 一次性付款（需要赎楼）<span>＋</span></div>
+    <div class="card-body">
+      <div class="point">要点：先结清原贷款、注销抵押，再过户。</div>
+      <div class="risk">关键提示：优先确认是否支持带押过户，不要直接把大额资金转给卖方。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">③ 商业贷款按揭（红本在手）<span>＋</span></div>
+    <div class="card-body">
+      <div class="point">要点：首付＋商贷，过户后办理抵押，银行放款给卖方。</div>
+      <div class="risk">关键提示：贷款额度、利率和审批结果以银行审核为准。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">④ 商业贷款按揭（需要赎楼）<span>＋</span></div>
+    <div class="card-body">
+      <div class="point">要点：赎楼、贷款审批、过户、抵押、放款环环相扣。</div>
+      <div class="risk">关键提示：时间更长，合同要写清各节点和违约责任。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">⑤ 公积金贷款按揭<span>＋</span></div>
+    <div class="card-body">
+      <div class="point">要点：符合公积金缴存和当地政策要求，使用公积金贷款。</div>
+      <div class="risk">关键提示：注意最高额度、缴存年限和办理周期。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">⑥ 组合贷款（商贷＋公积金）<span>＋</span></div>
+    <div class="card-body">
+      <div class="point">要点：公积金部分加商业贷款部分，满足更高资金需求。</div>
+      <div class="risk">关键提示：两套审批流程都要通过，放款时间通常更长。</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>五、赎楼实操注意事项</h2>
+  <div class="notice">
+    <p>涉及赎楼时，优先确认当地是否支持“带押过户”；如需垫资解押，务必通过官方资金监管账户操作，切勿私下转账。</p>
+    <p>买方的解押款不能直接转入卖方个人账户，应通过银行或住建部门认可的监管路径闭环划转，并确认抵押注销完成后再释放给银行。</p>
+    <p>提前在合同中约定：赎楼责任方、费用承担、办理期限、逾期违约金及交易失败后的退款路径。</p>
+  </div>
+</section>
+
+<footer>二手房付款方式交互式可视化手册｜实训学习使用，具体以当地政策及银行要求为准</footer>
+<p style="text-align:center;margin:16px 0 8px"><a href="index.html" style="color:#2e75b6">← 返回六种付款方式首页</a></p>
+</div>
+
+<script>
+document.querySelectorAll('.card-head').forEach(function(head) {
+  head.addEventListener('click', function() {
+    head.parentElement.classList.toggle('open');
+    head.querySelector('span').textContent = head.parentElement.classList.contains('open') ? '－' : '＋';
+  });
+});
+</script>
+</body>
+</html>
